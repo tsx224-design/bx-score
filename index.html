@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BBX SCORE" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0B0B0F" />
+  <title>BEYBLADE X SCORE</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (A1 Minimalist High-Contrast Diagonal X)
+       ========================================================================== */
+    :root {
+      --bg-black: #0B0B0F;
+      --bg-surface: #15151C;
+      --bg-surface-2: #24242E;
+      --white: #FFFFFF;
+      --yellow: #FFE600;
+      --text-muted: rgba(255, 255, 255, 0.62);
+
+      --p1-color: #7B1BFF;
+      --p1-ink: #FFFFFF;
+      --p2-color: #FF0A78;
+      --p2-ink: #FFFFFF;
+
+      --left-color: #7B1BFF;
+      --left-ink: #FFFFFF;
+      --right-color: #FF0A78;
+      --right-ink: #FFFFFF;
+
+      --font-main: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-black);
+      color: var(--white);
+      font-family: var(--font-main);
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 900;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s ease, opacity 0.1s ease, filter 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+      filter: brightness(1.18);
+    }
+
+    button:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .icon-svg {
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* ==========================================================================
+       2. SCREEN CONTAINER & FULL-BLEED DIAGONAL X BACKGROUND
+       ========================================================================== */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: none;
+      overflow: hidden;
+      background: var(--bg-black);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .bg-x-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Central Dragon Strike Emblem with Concentric Matte-Black Cutout Ring */
+    .center-emblem-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(82px, 14.5vmin, 136px);
+      height: clamp(82px, 14.5vmin, 136px);
+      border-radius: 50%;
+      background: var(--bg-black);
+      padding: clamp(7px, 1.3vmin, 13px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .center-emblem-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-emblem-inner svg,
+    .center-emblem-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ==========================================================================
+       3. SCREEN 1: HOME MENU (主選單)
+       ========================================================================== */
+    #screen-home {
+      position: fixed;
+    }
+
+    .home-top-wedge {
+      position: absolute;
+      top: calc(clamp(10px, 2.4vh, 24px) + var(--sat));
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .home-brand {
+      font-size: clamp(1.1rem, 2.6vw, 2rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--white);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .home-sub {
+      font-size: clamp(0.58rem, 1vw, 0.78rem);
+      letter-spacing: 0.24em;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .home-half {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 48%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(8px, 1.8vh, 16px);
+      background: transparent;
+      border: none;
+    }
+
+    .home-half.left {
+      left: 0;
+      padding-left: calc(clamp(18px, 4.5vw, 54px) + var(--sal));
+      padding-right: 10%;
+      align-items: flex-start;
+      text-align: left;
+      color: var(--p1-ink);
+    }
+
+    .home-half.right {
+      right: 0;
+      padding-right: calc(clamp(18px, 4.5vw, 54px) + var(--sar));
+      padding-left: 10%;
+      align-items: flex-end;
+      text-align: right;
+      color: var(--p2-ink);
+    }
+
+    .home-mode-title {
+      font-size: clamp(1.8rem, 4.8vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+    }
+
+    .home-mode-en {
+      font-size: clamp(0.7rem, 1.3vw, 1rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      opacity: 0.84;
+    }
+
+    .home-tag {
+      background: var(--bg-black);
+      color: var(--white);
+      font-size: clamp(0.7rem, 1.2vw, 0.92rem);
+      font-weight: 900;
+      padding: clamp(5px, 1vh, 8px) clamp(12px, 1.8vw, 20px);
+      letter-spacing: 0.06em;
+    }
+
+    .home-half.left .home-tag {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      padding-right: clamp(18px, 2.4vw, 28px);
+    }
+
+    .home-half.right .home-tag {
+      clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+      padding-left: clamp(18px, 2.4vw, 28px);
+    }
+
+    .home-cta {
+      background: var(--bg-black);
+      color: var(--white);
+      font-size: clamp(0.8rem, 1.45vw, 1.1rem);
+      font-weight: 900;
+      padding: clamp(8px, 1.5vh, 13px) clamp(18px, 2.5vw, 30px);
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: clamp(2px, 0.8vh, 8px);
+    }
+
+    .home-half.left .home-cta {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      padding-right: clamp(24px, 3vw, 36px);
+    }
+
+    .home-half.right .home-cta {
+      clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+      padding-left: clamp(24px, 3vw, 36px);
+    }
+
+    .home-bottom-wedge {
+      position: absolute;
+      bottom: calc(clamp(10px, 2.2vh, 22px) + var(--sab));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-pill-white {
+      background: var(--white);
+      color: var(--bg-black);
+      font-size: clamp(0.72rem, 1.25vw, 0.92rem);
+      font-weight: 900;
+      padding: clamp(7px, 1.3vh, 10px) clamp(12px, 1.8vw, 18px);
+      gap: 6px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .btn-pill-dark {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      font-size: clamp(0.72rem, 1.25vw, 0.92rem);
+      font-weight: 900;
+      padding: clamp(6px, 1.2vh, 9px) clamp(12px, 1.8vw, 18px);
+      gap: 6px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       4. SCREEN 2: MATCH SETUP (賽制設定頁)
+       ========================================================================== */
+    #screen-setup {
+      --mode-accent: var(--p1-color);
+      --mode-ink: var(--p1-ink);
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(clamp(10px, 2.2vh, 22px) + var(--sat))
+               calc(clamp(14px, 3vw, 36px) + var(--sar))
+               calc(clamp(10px, 2.2vh, 22px) + var(--sab))
+               calc(clamp(14px, 3vw, 36px) + var(--sal));
+    }
+
+    #screen-setup.mode-fun {
+      --mode-accent: var(--p2-color);
+      --mode-ink: var(--p2-ink);
+    }
+
+    .setup-topbar {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .setup-top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-back-angled {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      font-size: clamp(0.76rem, 1.3vw, 0.96rem);
+      padding: clamp(7px, 1.3vh, 10px) clamp(12px, 1.8vw, 18px);
+      gap: 5px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      padding-right: clamp(16px, 2.2vw, 24px);
+    }
+
+    .setup-mode-banner {
+      background: var(--mode-accent);
+      color: var(--mode-ink);
+      font-size: clamp(0.84rem, 1.6vw, 1.25rem);
+      font-weight: 900;
+      padding: clamp(7px, 1.3vh, 11px) clamp(18px, 2.6vw, 30px);
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .btn-customize-top {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: var(--white);
+      font-size: clamp(0.72rem, 1.2vw, 0.9rem);
+      padding: clamp(7px, 1.2vh, 10px) clamp(12px, 1.6vw, 16px);
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .setup-body {
+      position: relative;
+      z-index: 12;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(10px, 2.4vh, 22px);
+      margin: clamp(6px, 1.2vh, 14px) 0;
+    }
+
+    .setup-row {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(6px, 1.1vw, 12px);
+      min-height: clamp(46px, 11vh, 74px);
+    }
+
+    .setup-row.hidden {
+      display: none;
+    }
+
+    .setup-row-label {
+      width: clamp(76px, 12vw, 128px);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 4px solid var(--mode-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.76rem, 1.35vw, 1.02rem);
+      letter-spacing: 0.06em;
+      color: var(--white);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      padding-right: 8px;
+    }
+
+    .setup-options {
+      flex: 1;
+      display: grid;
+      gap: clamp(5px, 0.9vw, 10px);
+    }
+
+    .setup-options.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .setup-options.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .setup-options.cols-5 { grid-template-columns: repeat(5, 1fr); }
+
+    .slant-opt {
+      background: var(--bg-surface);
+      color: rgba(255, 255, 255, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(6px, 1vh, 10px) clamp(10px, 1.5vw, 18px);
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      position: relative;
+      gap: 2px;
+    }
+
+    .slant-opt-main {
+      font-size: clamp(0.88rem, 1.7vw, 1.3rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .slant-opt-sub {
+      font-size: clamp(0.56rem, 0.9vw, 0.72rem);
+      font-weight: 800;
+      opacity: 0.75;
+      letter-spacing: 0.06em;
+    }
+
+    .slant-opt.selected {
+      background: var(--mode-accent);
+      color: var(--mode-ink);
+    }
+
+    .slant-opt.fun-drs.selected {
+      background: var(--white);
+      color: var(--bg-black);
+    }
+
+    .slant-opt.fun-overdrive.selected {
+      background: var(--p1-color);
+      color: var(--p1-ink);
+    }
+
+    .slant-opt.fun-events.selected {
+      background: var(--p2-color);
+      color: var(--p2-ink);
+    }
+
+    .sd-badge {
+      background: var(--p1-color);
+      color: var(--p1-ink);
+      font-size: clamp(0.52rem, 0.85vw, 0.68rem);
+      font-weight: 900;
+      padding: 2px 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .slant-opt.selected .sd-badge {
+      background: var(--bg-black);
+      color: var(--white);
+    }
+
+    .setup-footer {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .btn-start-match {
+      background: var(--mode-accent);
+      color: var(--mode-ink);
+      font-size: clamp(0.96rem, 1.9vw, 1.42rem);
+      font-weight: 900;
+      padding: clamp(9px, 1.7vh, 15px) clamp(26px, 4vw, 46px);
+      padding-left: clamp(40px, 5.4vw, 66px);
+      clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+      position: relative;
+      letter-spacing: 0.08em;
+      gap: 6px;
+    }
+
+    .btn-start-match::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: var(--mode-ink);
+      transform: skewX(-22deg);
+    }
+
+    /* ==========================================================================
+       5. SCREEN 3: MAIN SCOREBOARD (平滑連續凹弧線 + 零裁切分數內距)
+       ========================================================================== */
+    #screen-game {
+      position: fixed;
+    }
+
+    .side-column {
+      position: absolute;
+      top: calc(clamp(6px, 1.4vh, 14px) + var(--sat));
+      bottom: calc(clamp(6px, 1.4vh, 14px) + var(--sab));
+      width: clamp(160px, 24.5vw, 290px);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.9vh, 8px);
+    }
+
+    .side-column.left {
+      left: calc(clamp(6px, 1.2vw, 14px) + var(--sal));
+    }
+
+    .side-column.right {
+      right: calc(clamp(6px, 1.2vw, 14px) + var(--sar));
+    }
+
+    .side-header-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .side-column.left .side-header-row {
+      justify-content: flex-start;
+      color: var(--left-ink);
+    }
+
+    .side-column.right .side-header-row {
+      justify-content: flex-end;
+      color: var(--right-ink);
+    }
+
+    .coord-marker {
+      font-size: clamp(0.68rem, 1.15vw, 0.9rem);
+      font-weight: 900;
+      opacity: 0.62;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .player-label {
+      font-size: clamp(0.95rem, 1.9vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 78%;
+    }
+
+    /* 5-Row Smooth Circular Concave Arc Container (Clipped via ResizeObserver JS) */
+    .arc-column {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.9vh, 8px);
+      min-height: 0;
+    }
+
+    .arc-xtreme-stripe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    /* Row 1: 3G Deck Order Bar (Slanted Parallelograms, Inner Edge Clipped by .arc-column) */
+    .bar-3g {
+      flex: 0.78;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      min-height: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-3g {
+      background: var(--bg-black);
+      color: var(--white);
+      font-size: clamp(0.92rem, 1.85vw, 1.45rem);
+      font-weight: 900;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Clean parallel slant matching the top tangent of the arc */
+    .side-column.left .btn-3g {
+      clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+    }
+    .side-column.left .btn-3g:first-child {
+      clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+    }
+    .side-column.left .btn-3g:last-child {
+      clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+      padding-right: 10px;
+    }
+
+    .side-column.right .btn-3g {
+      clip-path: polygon(0 0, 90% 0, 100% 100%, 10% 100%);
+    }
+    .side-column.right .btn-3g:first-child {
+      clip-path: polygon(0 0, 90% 0, 100% 100%, 0 100%);
+      padding-left: 10px;
+    }
+    .side-column.right .btn-3g:last-child {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%);
+    }
+
+    .btn-3g.active {
+      background: var(--white);
+      color: var(--bg-black);
+    }
+
+    /* Rows 2-5: Scoring Buttons (Inner Edge Clipped Smoothly by .arc-column, Dynamic Safe Padding) */
+    .btn-score {
+      flex: 1;
+      background: var(--bg-black);
+      color: var(--white);
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      padding: 0 clamp(10px, 1.4vw, 18px);
+    }
+
+    .side-column.left .btn-score {
+      flex-direction: row;
+      padding-right: 44px; /* Dynamically refined per row by JS */
+    }
+
+    .side-column.right .btn-score {
+      flex-direction: row-reverse;
+      padding-left: 44px; /* Dynamically refined per row by JS */
+    }
+
+    .btn-score.boosted {
+      box-shadow: inset 0 0 0 2px var(--yellow);
+    }
+
+    .btn-score.disabled-event {
+      opacity: 0.35;
+    }
+
+    .score-btn-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+
+    .side-column.left .score-btn-text { align-items: flex-start; text-align: left; }
+    .side-column.right .score-btn-text { align-items: flex-end; text-align: right; }
+
+    .score-btn-zh {
+      font-size: clamp(0.86rem, 1.7vw, 1.38rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .score-btn-en {
+      font-size: clamp(0.48rem, 0.78vw, 0.66rem);
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .score-btn-pts {
+      font-size: clamp(0.96rem, 1.95vw, 1.58rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .btn-score.boosted .score-btn-pts {
+      color: var(--yellow);
+    }
+
+    /* Giant Scores inside Left & Right Color Blocks */
+    .score-center-zone {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.4vh, 14px);
+      pointer-events: none;
+    }
+
+    .score-center-zone.left {
+      left: clamp(172px, 29.5vw, 370px);
+      color: var(--left-ink);
+    }
+
+    .score-center-zone.right {
+      right: clamp(172px, 29.5vw, 370px);
+      color: var(--right-ink);
+    }
+
+    .giant-score {
+      font-size: clamp(3.4rem, 11vw, 8.6rem);
+      font-weight: 900;
+      line-height: 0.9;
+      color: currentColor;
+      letter-spacing: -0.04em;
+    }
+
+    /* DRS (羈絆攻擊 x2) Button under Giant Score */
+    .btn-drs {
+      pointer-events: auto;
+      background: var(--white);
+      color: var(--bg-black);
+      padding: clamp(5px, 1vh, 9px) clamp(12px, 1.8vw, 22px);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+    }
+
+    .btn-drs.visible {
+      display: inline-flex;
+    }
+
+    .btn-drs.active {
+      background: var(--yellow);
+      color: var(--bg-black);
+      box-shadow: 0 0 0 3px var(--bg-black);
+    }
+
+    .drs-main {
+      font-size: clamp(0.74rem, 1.3vw, 1.02rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .drs-sub {
+      font-size: clamp(0.48rem, 0.75vw, 0.62rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      opacity: 0.78;
+    }
+
+    /* Top Center Control Wedge */
+    .game-top-center {
+      position: absolute;
+      top: calc(clamp(6px, 1.4vh, 14px) + var(--sat));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(4px, 0.9vh, 8px);
+    }
+
+    .match-status-title {
+      font-size: clamp(0.88rem, 1.8vw, 1.45rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .match-status-title.sudden-death {
+      background: var(--yellow);
+      color: var(--bg-black);
+      padding: 2px 12px;
+      font-size: clamp(0.76rem, 1.4vw, 1.1rem);
+    }
+
+    .bo-dots-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.8vw, 20px);
+    }
+
+    .bo-dots-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.7vw, 7px);
+    }
+
+    .bo-dot {
+      width: clamp(11px, 1.7vw, 16px);
+      height: clamp(11px, 1.7vw, 16px);
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .bo-dot.won-p1 {
+      background: var(--p1-color);
+      border-color: var(--p1-color);
+    }
+
+    .bo-dot.won-p2 {
+      background: var(--p2-color);
+      border-color: var(--p2-color);
+    }
+
+    .top-action-bar {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.65vw, 7px);
+    }
+
+    .btn-top-ctrl {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      color: var(--white);
+      height: clamp(28px, 4.6vh, 36px);
+      padding: 0 clamp(7px, 1vw, 11px);
+      font-size: clamp(0.66rem, 1.05vw, 0.82rem);
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-top-ctrl.icon-only {
+      width: clamp(32px, 5vh, 40px);
+      padding: 0;
+      font-size: clamp(0.88rem, 1.35vw, 1.05rem);
+    }
+
+    /* Random Event & Overdrive Compact Bar */
+    .fun-center-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .fun-center-bar.hidden {
+      display: none;
+    }
+
+    .btn-overdrive {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      color: var(--white);
+      font-size: clamp(0.62rem, 0.98vw, 0.78rem);
+      padding: 4px 10px;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-overdrive.active {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: var(--bg-black);
+    }
+
+    .event-ticker {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      font-size: clamp(0.62rem, 0.98vw, 0.78rem);
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .event-ticker-tag {
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    .btn-reroll-event {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9em;
+      padding: 1px;
+    }
+
+    /* Bottom Center Control Wedge (Draw + Launch Failure) */
+    .game-bottom-center {
+      position: absolute;
+      bottom: calc(clamp(6px, 1.4vh, 14px) + var(--sab));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(4px, 0.9vh, 8px);
+      width: clamp(148px, 24vw, 240px);
+    }
+
+    .btn-draw {
+      width: 100%;
+      background: var(--white);
+      color: var(--bg-black);
+      font-size: clamp(0.8rem, 1.4vw, 1.08rem);
+      font-weight: 900;
+      padding: clamp(6px, 1.2vh, 10px) 0;
+      letter-spacing: 0.14em;
+    }
+
+    .fail-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(4px, 0.7vw, 8px);
+    }
+
+    .btn-fail-box {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: clamp(4px, 0.8vh, 7px) clamp(5px, 0.8vw, 8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fail-label {
+      font-size: clamp(0.58rem, 0.92vw, 0.74rem);
+      color: rgba(255, 255, 255, 0.84);
+      letter-spacing: 0.04em;
+    }
+
+    .fail-bars {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .fail-bar {
+      height: clamp(5px, 0.9vh, 8px);
+      background: var(--bg-surface-2);
+    }
+
+    .fail-bar.filled-p1 { background: var(--p1-color); }
+    .fail-bar.filled-p2 { background: var(--p2-color); }
+
+    /* ==========================================================================
+       6. SCREEN 4: BATTLE REPORT (結算戰報頁)
+       ========================================================================== */
+    #screen-report {
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(clamp(10px, 2.2vh, 22px) + var(--sat))
+               calc(clamp(14px, 3vw, 36px) + var(--sar))
+               calc(clamp(10px, 2.2vh, 22px) + var(--sab))
+               calc(clamp(14px, 3vw, 36px) + var(--sal));
+    }
+
+    #screen-report .center-emblem-ring {
+      opacity: 0.18;
+      width: clamp(110px, 22vmin, 180px);
+      height: clamp(110px, 22vmin, 180px);
+    }
+
+    .report-header {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(3px, 0.7vh, 6px);
+    }
+
+    .report-winner-banner {
+      font-size: clamp(1rem, 2.1vw, 1.55rem);
+      font-weight: 900;
+      padding: clamp(5px, 1vh, 9px) clamp(24px, 3.8vw, 44px);
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      letter-spacing: 0.08em;
+    }
+
+    .report-winner-banner.p1 { background: var(--p1-color); color: var(--p1-ink); }
+    .report-winner-banner.p2 { background: var(--p2-color); color: var(--p2-ink); }
+
+    .report-final-score {
+      font-size: clamp(2rem, 5.2vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.06em;
+    }
+
+    .report-meta {
+      font-size: clamp(0.68rem, 1.15vw, 0.88rem);
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .report-table {
+      position: relative;
+      z-index: 12;
+      width: min(92vw, 560px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3px, 0.6vh, 6px);
+    }
+
+    .report-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 4px;
+    }
+
+    .report-cell {
+      padding: clamp(5px, 1vh, 9px) 8px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .report-cell.p1 { background: var(--p1-color); color: var(--p1-ink); font-size: clamp(0.86rem, 1.55vw, 1.15rem); }
+    .report-cell.p2 { background: var(--p2-color); color: var(--p2-ink); font-size: clamp(0.86rem, 1.55vw, 1.15rem); }
+    .report-cell.mid { background: var(--bg-surface); color: rgba(255, 255, 255, 0.9); font-size: clamp(0.68rem, 1.15vw, 0.88rem); }
+
+    .report-row.head .report-cell.p1 { filter: brightness(0.82); font-size: clamp(0.74rem, 1.2vw, 0.9rem); }
+    .report-row.head .report-cell.p2 { filter: brightness(0.82); font-size: clamp(0.74rem, 1.2vw, 0.9rem); }
+    .report-row.head .report-cell.mid { background: var(--bg-black); color: var(--text-muted); }
+
+    .report-actions {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.4vw, 14px);
+    }
+
+    .btn-report-primary {
+      background: var(--white);
+      color: var(--bg-black);
+      font-size: clamp(0.82rem, 1.45vw, 1.06rem);
+      padding: clamp(8px, 1.5vh, 12px) clamp(18px, 2.8vw, 30px);
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    }
+
+    .btn-report-secondary {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      font-size: clamp(0.78rem, 1.3vw, 0.96rem);
+      padding: clamp(7px, 1.4vh, 11px) clamp(14px, 2.2vw, 22px);
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       7. MODALS, TOAST, FLASH & PORTRAIT TIP
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      width: min(94vw, 520px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: clamp(14px, 2.6vh, 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: clamp(1rem, 1.9vw, 1.3rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .modal-desc {
+      font-size: clamp(0.8rem, 1.35vw, 0.96rem);
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-modal-confirm {
+      background: var(--white);
+      color: var(--bg-black);
+      padding: 9px 22px;
+      font-size: 0.9rem;
+    }
+
+    .btn-modal-cancel {
+      background: var(--bg-surface-2);
+      color: var(--white);
+      padding: 9px 22px;
+      font-size: 0.9rem;
+    }
+
+    /* Customization Modal Fields */
+    .name-input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .name-field label {
+      display: block;
+      font-size: 0.76rem;
+      margin-bottom: 4px;
+      font-weight: 900;
+    }
+
+    .name-field.p1 label { color: var(--p1-color); }
+    .name-field.p2 label { color: var(--p2-color); }
+
+    .name-field input {
+      width: 100%;
+      background: var(--bg-black);
+      border: 2px solid var(--bg-surface-2);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .name-field.p1 input:focus { border-color: var(--p1-color); }
+    .name-field.p2 input:focus { border-color: var(--p2-color); }
+
+    .custom-section-box {
+      background: var(--bg-black);
+      border: 1.5px solid var(--bg-surface-2);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .custom-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .custom-section-title {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 900;
+    }
+
+    .btn-mini-reset {
+      background: var(--bg-surface-2);
+      color: var(--white);
+      font-size: 0.7rem;
+      padding: 4px 9px;
+    }
+
+    .color-player-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .color-player-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .color-dot-preview {
+      width: 12px;
+      height: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: inline-block;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      height: 28px;
+      border: 2px solid transparent;
+      position: relative;
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--white);
+      box-shadow: inset 0 0 0 2px #0B0B0F;
+    }
+
+    .swatch-btn .check-svg {
+      width: 14px;
+      height: 14px;
+      display: none;
+    }
+
+    .swatch-btn.selected .check-svg {
+      display: block;
+    }
+
+    .swatch-custom-wrap {
+      position: relative;
+      height: 28px;
+      background: var(--bg-surface-2);
+      border: 1.5px dashed rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: var(--white);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .swatch-custom-wrap input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .emblem-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emblem-preview-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-black);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .emblem-preview-circle svg,
+    .emblem-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .emblem-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-upload-emblem {
+      background: var(--white);
+      color: var(--bg-black);
+      font-size: 0.78rem;
+      padding: 7px 12px;
+      gap: 5px;
+    }
+
+    /* Toast & Flash */
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--sat));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      background: var(--white);
+      color: var(--bg-black);
+      font-size: 0.84rem;
+      font-weight: 900;
+      padding: 7px 18px;
+      z-index: 200;
+      pointer-events: none;
+      transition: transform 0.14s ease;
+      letter-spacing: 0.04em;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+      transition: opacity 0.16s ease-out;
+    }
+
+    /* Non-blocking Portrait Tip */
+    .portrait-tip {
+      position: fixed;
+      bottom: calc(10px + var(--sab));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(21, 21, 28, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      font-size: 0.76rem;
+      padding: 7px 12px;
+      z-index: 150;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    @media (orientation: portrait) {
+      .portrait-tip.active-tip {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       SCREEN 1: HOME MENU (主選單)
+       ======================================================================== -->
+  <section id="screen-home" class="screen active">
+    <svg class="bg-x-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polygon id="home-bg-left" points="0,0 26,0 50,50 26,100 0,100" fill="#7B1BFF" />
+      <polygon id="home-bg-right" points="74,0 100,0 100,100 74,100 50,50" fill="#FF0A78" />
+    </svg>
+
+    <div class="center-emblem-ring">
+      <div class="center-emblem-inner" data-emblem-slot></div>
+    </div>
+
+    <div class="home-top-wedge">
+      <div class="home-brand">BEYBLADE X SCORE</div>
+      <div class="home-sub">TOURNAMENT SCOREBOARD</div>
+    </div>
+
+    <button id="btn-mode-official" class="home-half left" type="button">
+      <div class="home-mode-title">官方規定</div>
+      <div class="home-mode-en">OFFICIAL RULES</div>
+      <div class="home-tag">4分制 / 10分制</div>
+      <div class="home-cta">
+        <span>進入模式</span>
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </div>
+    </button>
+
+    <button id="btn-mode-fun" class="home-half right" type="button">
+      <div class="home-mode-title">趣味競賽</div>
+      <div class="home-mode-en">FUN BATTLE</div>
+      <div class="home-tag">羈絆 x2 · 賭注 · 事件</div>
+      <div class="home-cta">
+        <span>進入模式</span>
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </div>
+    </button>
+
+    <div class="home-bottom-wedge">
+      <button id="btn-home-sound" class="btn-pill-white" type="button" aria-label="切換音效">
+        <span id="home-sound-icon"></span>
+        <span id="home-sound-text">音效 ON</span>
+      </button>
+      <button id="btn-home-customize" class="btn-pill-dark" type="button" aria-label="自訂外觀">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>自訂外觀</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCREEN 2: MATCH SETUP (賽制設定頁)
+       ======================================================================== -->
+  <section id="screen-setup" class="screen">
+    <svg class="bg-x-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polygon points="0,0 24,0 50,50 24,100 0,100" fill="#13131A" />
+      <polygon points="76,0 100,0 100,100 76,100 50,50" fill="#13131A" />
+    </svg>
+
+    <div class="setup-topbar">
+      <div class="setup-top-left">
+        <button id="btn-setup-back" class="btn-back-angled" type="button">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>返回</span>
+        </button>
+        <div id="setup-mode-banner" class="setup-mode-banner">官方規定 // 賽制設定</div>
+      </div>
+
+      <button id="btn-setup-customize" class="btn-customize-top" type="button">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <span>自訂外觀</span>
+      </button>
+    </div>
+
+    <div class="setup-body">
+      <div class="setup-row">
+        <div class="setup-row-label">計分制</div>
+        <div class="setup-options cols-2">
+          <button class="slant-opt selected" data-points="4" type="button">
+            <span class="slant-opt-main">4分制</span>
+            <span class="slant-opt-sub">4 POINTS</span>
+          </button>
+          <button class="slant-opt" data-points="10" type="button">
+            <span class="slant-opt-main">10分制</span>
+            <span class="slant-opt-sub">10 POINTS</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="setup-fun-row" class="setup-row hidden">
+        <div class="setup-row-label">趣味模組</div>
+        <div class="setup-options cols-3">
+          <button id="opt-fun-drs" class="slant-opt fun-drs selected" type="button">
+            <span class="slant-opt-main">羈絆攻擊 x2</span>
+            <span class="slant-opt-sub" id="lbl-fun-drs">ON</span>
+          </button>
+          <button id="opt-fun-overdrive" class="slant-opt fun-overdrive" type="button">
+            <span class="slant-opt-main">過載賭注</span>
+            <span class="slant-opt-sub" id="lbl-fun-overdrive">OFF</span>
+          </button>
+          <button id="opt-fun-events" class="slant-opt fun-events" type="button">
+            <span class="slant-opt-main">隨機事件</span>
+            <span class="slant-opt-sub" id="lbl-fun-events">OFF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-row">
+        <div class="setup-row-label">選擇賽制</div>
+        <div class="setup-options cols-5">
+          <button class="slant-opt" data-bo="1" type="button">
+            <span class="slant-opt-main">BO1</span>
+          </button>
+          <button class="slant-opt" data-bo="2" type="button">
+            <span class="slant-opt-main">BO2</span>
+            <span class="sd-badge">含驟死賽</span>
+          </button>
+          <button class="slant-opt selected" data-bo="3" type="button">
+            <span class="slant-opt-main">BO3</span>
+          </button>
+          <button class="slant-opt" data-bo="4" type="button">
+            <span class="slant-opt-main">BO4</span>
+            <span class="sd-badge">含驟死賽</span>
+          </button>
+          <button class="slant-opt" data-bo="5" type="button">
+            <span class="slant-opt-main">BO5</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-footer">
+      <button id="btn-start-match" class="btn-start-match" type="button">
+        <span>開始對戰</span>
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCREEN 3: MAIN SCOREBOARD (主要計分畫面)
+       ======================================================================== -->
+  <section id="screen-game" class="screen">
+    <svg class="bg-x-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polygon id="game-bg-left" points="0,0 26,0 50,50 26,100 0,100" fill="#7B1BFF" />
+      <polygon id="game-bg-right" points="74,0 100,0 100,100 74,100 50,50" fill="#FF0A78" />
+    </svg>
+
+    <div class="center-emblem-ring">
+      <div class="center-emblem-inner" data-emblem-slot></div>
+    </div>
+
+    <!-- LEFT OUTER COLUMN -->
+    <div class="side-column left">
+      <div class="side-header-row">
+        <span class="coord-marker">[X]</span>
+        <span id="left-player-name" class="player-label">P1</span>
+      </div>
+      <div class="arc-column" id="arc-col-left" data-arc-side="left">
+        <svg class="arc-xtreme-stripe" id="arc-stripe-left">
+          <path id="arc-stripe-path-left" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="butt" />
+        </svg>
+        <div class="bar-3g" id="left-3g-bar">
+          <button class="btn-3g active" data-side="left" data-idx="0" type="button">1</button>
+          <button class="btn-3g" data-side="left" data-idx="1" type="button">2</button>
+          <button class="btn-3g" data-side="left" data-idx="2" type="button">3</button>
+        </div>
+        <button class="btn-score" data-side="left" data-type="spin" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">轉停</span><span class="score-btn-en">SPIN</span></div>
+          <span class="score-btn-pts" id="pts-left-spin">+1</span>
+        </button>
+        <button class="btn-score" data-side="left" data-type="over" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">擊飛</span><span class="score-btn-en">OVER</span></div>
+          <span class="score-btn-pts" id="pts-left-over">+2</span>
+        </button>
+        <button class="btn-score" data-side="left" data-type="burst" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">爆裂</span><span class="score-btn-en">BURST</span></div>
+          <span class="score-btn-pts" id="pts-left-burst">+2</span>
+        </button>
+        <button class="btn-score" id="btn-xtreme-left" data-side="left" data-type="xtreme" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">極限</span><span class="score-btn-en">XTREME</span></div>
+          <span class="score-btn-pts" id="pts-left-xtreme">+3</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT OUTER COLUMN -->
+    <div class="side-column right">
+      <div class="side-header-row">
+        <span id="right-player-name" class="player-label">P2</span>
+        <span class="coord-marker">[B]</span>
+      </div>
+      <div class="arc-column" id="arc-col-right" data-arc-side="right">
+        <svg class="arc-xtreme-stripe" id="arc-stripe-right">
+          <path id="arc-stripe-path-right" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="butt" />
+        </svg>
+        <div class="bar-3g" id="right-3g-bar">
+          <button class="btn-3g active" data-side="right" data-idx="0" type="button">1</button>
+          <button class="btn-3g" data-side="right" data-idx="1" type="button">2</button>
+          <button class="btn-3g" data-side="right" data-idx="2" type="button">3</button>
+        </div>
+        <button class="btn-score" data-side="right" data-type="spin" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">轉停</span><span class="score-btn-en">SPIN</span></div>
+          <span class="score-btn-pts" id="pts-right-spin">+1</span>
+        </button>
+        <button class="btn-score" data-side="right" data-type="over" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">擊飛</span><span class="score-btn-en">OVER</span></div>
+          <span class="score-btn-pts" id="pts-right-over">+2</span>
+        </button>
+        <button class="btn-score" data-side="right" data-type="burst" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">爆裂</span><span class="score-btn-en">BURST</span></div>
+          <span class="score-btn-pts" id="pts-right-burst">+2</span>
+        </button>
+        <button class="btn-score" id="btn-xtreme-right" data-side="right" data-type="xtreme" type="button">
+          <div class="score-btn-text"><span class="score-btn-zh">極限</span><span class="score-btn-en">XTREME</span></div>
+          <span class="score-btn-pts" id="pts-right-xtreme">+3</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GIANT SCORES & DRS BUTTONS -->
+    <div class="score-center-zone left">
+      <div id="left-giant-score" class="giant-score">0</div>
+      <button id="btn-drs-left" class="btn-drs" type="button">
+        <span class="drs-main">羈絆 x2</span>
+        <span class="drs-sub" id="drs-sub-left">DRS READY</span>
+      </button>
+    </div>
+
+    <div class="score-center-zone right">
+      <div id="right-giant-score" class="giant-score">0</div>
+      <button id="btn-drs-right" class="btn-drs" type="button">
+        <span class="drs-main">羈絆 x2</span>
+        <span class="drs-sub" id="drs-sub-right">DRS READY</span>
+      </button>
+    </div>
+
+    <!-- TOP CENTER CONTROLS -->
+    <div class="game-top-center">
+      <div id="match-status-title" class="match-status-title">BO3 · R1</div>
+      <div class="bo-dots-row">
+        <div id="bo-dots-left" class="bo-dots-group"></div>
+        <div id="bo-dots-right" class="bo-dots-group"></div>
+      </div>
+      <div class="top-action-bar">
+        <button id="btn-undo" class="btn-top-ctrl icon-only" type="button" aria-label="復原上一步" disabled>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+            <polyline points="9 14 4 9 9 4"/>
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+          </svg>
+        </button>
+        <button id="btn-swap" class="btn-top-ctrl" type="button">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+            <polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/>
+            <polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/>
+          </svg>
+          <span>換邊</span>
+        </button>
+        <button id="btn-reset" class="btn-top-ctrl" type="button">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span>重設</span>
+        </button>
+        <button id="btn-exit" class="btn-top-ctrl" type="button">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          <span>離開</span>
+        </button>
+        <button id="btn-game-sound" class="btn-top-ctrl icon-only" type="button" aria-label="切換音效"></button>
+      </div>
+
+      <div id="fun-center-bar" class="fun-center-bar hidden">
+        <button id="btn-overdrive" class="btn-overdrive" type="button">過載賭注 x2</button>
+        <div id="event-ticker" class="event-ticker">
+          <span class="event-ticker-tag">事件</span>
+          <span id="event-ticker-text">標準回合</span>
+          <button id="btn-reroll-event" class="btn-reroll-event" type="button" aria-label="重抽事件">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CENTER CONTROLS -->
+    <div class="game-bottom-center">
+      <button id="btn-draw" class="btn-draw" type="button">平手</button>
+      <div class="fail-row">
+        <button id="btn-fail-left" class="btn-fail-box" type="button">
+          <span class="fail-label">發射失敗</span>
+          <div class="fail-bars">
+            <div class="fail-bar" id="fail-left-1"></div>
+            <div class="fail-bar" id="fail-left-2"></div>
+          </div>
+        </button>
+        <button id="btn-fail-right" class="btn-fail-box" type="button">
+          <span class="fail-label">發射失敗</span>
+          <div class="fail-bars">
+            <div class="fail-bar" id="fail-right-1"></div>
+            <div class="fail-bar" id="fail-right-2"></div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCREEN 4: BATTLE REPORT (結算戰報頁)
+       ======================================================================== -->
+  <section id="screen-report" class="screen">
+    <svg class="bg-x-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polygon id="report-bg-left" points="0,0 26,0 50,50 26,100 0,100" fill="#7B1BFF" />
+      <polygon id="report-bg-right" points="74,0 100,0 100,100 74,100 50,50" fill="#FF0A78" />
+    </svg>
+
+    <div class="center-emblem-ring">
+      <div class="center-emblem-inner" data-emblem-slot></div>
+    </div>
+
+    <div class="report-header">
+      <div id="report-winner-banner" class="report-winner-banner p1">P1 獲勝</div>
+      <div id="report-final-score" class="report-final-score">2 : 1</div>
+      <div id="report-meta" class="report-meta">官方規定 · 4分制 · BO3</div>
+    </div>
+
+    <div id="report-table" class="report-table"></div>
+
+    <div class="report-actions">
+      <button id="btn-report-rematch" class="btn-report-primary" type="button">再來一局</button>
+      <button id="btn-report-undo" class="btn-report-secondary" type="button">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+          <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+        </svg>
+        <span>復原最後一球</span>
+      </button>
+      <button id="btn-report-home" class="btn-report-secondary" type="button">回主選單</button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MODALS: CUSTOMIZE / CONFIRMATION
+       ======================================================================== -->
+  <div id="modal-customize" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">自訂外觀</div>
+
+      <div class="name-input-group">
+        <div class="name-field p1">
+          <label for="input-p1">P1 選手名稱</label>
+          <input id="input-p1" type="text" maxlength="10" placeholder="P1" />
+        </div>
+        <div class="name-field p2">
+          <label for="input-p2">P2 選手名稱</label>
+          <input id="input-p2" type="text" maxlength="10" placeholder="P2" />
+        </div>
+      </div>
+
+      <div class="custom-section-box">
+        <div class="custom-section-head">
+          <span class="custom-section-title">大色塊配色（即時套用全畫面）</span>
+          <button id="btn-color-reset" class="btn-mini-reset" type="button">恢復預設配色</button>
+        </div>
+        <div class="color-player-block">
+          <div class="color-player-label">
+            <span id="p1-color-dot" class="color-dot-preview"></span>
+            <span>P1 色塊</span>
+          </div>
+          <div id="swatch-grid-p1" class="swatch-grid"></div>
+        </div>
+        <div class="color-player-block">
+          <div class="color-player-label">
+            <span id="p2-color-dot" class="color-dot-preview"></span>
+            <span>P2 色塊</span>
+          </div>
+          <div id="swatch-grid-p2" class="swatch-grid"></div>
+        </div>
+      </div>
+
+      <div class="custom-section-box">
+        <div class="custom-section-head">
+          <span class="custom-section-title">中央紋章（龍王閃擊 / 自訂圖片）</span>
+          <button id="btn-emblem-reset" class="btn-mini-reset" type="button">恢復預設紋章</button>
+        </div>
+        <div class="emblem-editor-row">
+          <div id="emblem-modal-preview" class="emblem-preview-circle"></div>
+          <div class="emblem-btns">
+            <label class="btn-upload-emblem" style="cursor:pointer; display:inline-flex; align-items:center;">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>上傳圖片</span>
+              <input id="input-emblem-file" type="file" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-customize-done" class="btn-modal-confirm" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="modal-box">
+      <div id="confirm-title" class="modal-title">確認操作</div>
+      <div id="confirm-desc" class="modal-desc">確定要執行嗎？</div>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" class="btn-modal-cancel" type="button">取消</button>
+        <button id="btn-confirm-ok" class="btn-modal-confirm" type="button">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST, FLASH & PORTRAIT TIP -->
+  <div id="toast" class="toast"></div>
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <div id="portrait-tip" class="portrait-tip active-tip">
+    <span>建議將手機橫放以獲得最佳計分體驗</span>
+    <button id="btn-dismiss-portrait" class="btn-mini-reset" type="button">知道了</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ======================================================================
+      // 1. SAFE STORAGE & WAKE LOCK HELPERS
+      // ======================================================================
+      function safeGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {}
+      }
+
+      function safeRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (_) {}
+      }
+
+      let wakeLockSentinel = null;
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && navigator.wakeLock) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+          }
+        } catch (_) {}
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (_) {}
+      }
+
+      // ======================================================================
+      // 2. MATHEMATICALLY SMOOTH CONCAVE ARC GEOMETRY & ZERO-CLIP PADDING
+      // ======================================================================
+      function calcArcInset(y, H, d) {
+        if (H <= 0 || d <= 0) return 0;
+        const R = (H * H) / (8 * d) + d / 2;
+        const dy = y - H / 2;
+        const root = Math.sqrt(Math.max(0, R * R - dy * dy));
+        return Math.max(0, d - (R - root));
+      }
+
+      function updateArcColumn(colEl) {
+        if (!colEl) return;
+        const W = colEl.clientWidth;
+        const H = colEl.clientHeight;
+        if (W <= 0 || H <= 0) return;
+
+        const isLeft = colEl.dataset.arcSide === 'left';
+        const d = Math.max(16, Math.min(28, W * 0.095));
+        const STEPS = 44;
+
+        // Build smooth 44-segment circular arc polygon
+        const pts = [];
+        if (isLeft) {
+          pts.push('0px 0px');
+          for (let i = 0; i <= STEPS; i++) {
+            const y = (H * i) / STEPS;
+            const x = W - calcArcInset(y, H, d);
+            pts.push(`${x.toFixed(2)}px ${y.toFixed(2)}px`);
+          }
+          pts.push(`0px ${H.toFixed(2)}px`);
+        } else {
+          pts.push(`${W.toFixed(2)}px 0px`);
+          pts.push(`${W.toFixed(2)}px ${H.toFixed(2)}px`);
+          for (let i = STEPS; i >= 0; i--) {
+            const y = (H * i) / STEPS;
+            const x = calcArcInset(y, H, d);
+            pts.push(`${x.toFixed(2)}px ${y.toFixed(2)}px`);
+          }
+        }
+        colEl.style.clipPath = `polygon(${pts.join(', ')})`;
+
+        // Apply per-row dynamic inner safe padding so +1/+2/+2/+3/+12 NEVER clip
+        colEl.querySelectorAll('.btn-score').forEach(btn => {
+          const yMid = btn.offsetTop + btn.offsetHeight / 2;
+          const rowInset = calcArcInset(yMid, H, d);
+          const safePad = Math.ceil(rowInset + 22);
+          if (isLeft) {
+            btn.style.paddingRight = `${safePad}px`;
+          } else {
+            btn.style.paddingLeft = `${safePad}px`;
+          }
+        });
+
+        // Apply exact matching circular arc white accent stripe to Extreme (+3)
+        const xtremeBtn = colEl.querySelector('[data-type="xtreme"]');
+        const stripeSvg = colEl.querySelector('.arc-xtreme-stripe');
+        const stripePath = stripeSvg ? stripeSvg.querySelector('path') : null;
+        if (xtremeBtn && stripeSvg && stripePath) {
+          stripeSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+          const yStart = xtremeBtn.offsetTop;
+          const yEnd = yStart + xtremeBtn.offsetHeight;
+          const segs = 16;
+          let pathD = '';
+          for (let i = 0; i <= segs; i++) {
+            const y = yStart + ((yEnd - yStart) * i) / segs;
+            const inset = calcArcInset(y, H, d);
+            const x = isLeft ? (W - inset) : inset;
+            pathD += (i === 0 ? 'M' : 'L') + `${x.toFixed(2)},${y.toFixed(2)} `;
+          }
+          stripePath.setAttribute('d', pathD.trim());
+        }
+      }
+
+      function updateAllArcs() {
+        updateArcColumn(document.getElementById('arc-col-left'));
+        updateArcColumn(document.getElementById('arc-col-right'));
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => updateAllArcs());
+        ro.observe(document.getElementById('arc-col-left'));
+        ro.observe(document.getElementById('arc-col-right'));
+      }
+      window.addEventListener('resize', updateAllArcs);
+
+      // ======================================================================
+      // 3. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL FILES)
+      // ======================================================================
+      let soundEnabled = safeGet('bbx_sound', '1') !== '0';
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playTone(freq, dur, type = 'triangle', gainVal = 0.14, delay = 0) {
+        if (!soundEnabled) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (_) {}
+      }
+
+      const Sound = {
+        click() { playTone(520, 0.045, 'square', 0.07); },
+        score() { playTone(640, 0.08, 'triangle', 0.14); playTone(880, 0.1, 'triangle', 0.12, 0.05); },
+        xtreme() {
+          playTone(440, 0.08, 'sawtooth', 0.14);
+          playTone(660, 0.09, 'sawtooth', 0.14, 0.05);
+          playTone(990, 0.16, 'triangle', 0.16, 0.1);
+        },
+        drs() { playTone(380, 0.07, 'sawtooth', 0.12); playTone(760, 0.14, 'sawtooth', 0.14, 0.06); },
+        undo() { playTone(420, 0.06, 'sine', 0.1); playTone(300, 0.08, 'sine', 0.09, 0.04); },
+        win() {
+          playTone(523, 0.1, 'triangle', 0.15, 0);
+          playTone(659, 0.1, 'triangle', 0.15, 0.09);
+          playTone(784, 0.12, 'triangle', 0.15, 0.18);
+          playTone(1046, 0.28, 'triangle', 0.18, 0.28);
+        }
+      };
+
+      const SVG_SPEAKER_ON = `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>`;
+      const SVG_SPEAKER_OFF = `<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
+      function updateSoundUI() {
+        document.getElementById('home-sound-icon').innerHTML = soundEnabled ? SVG_SPEAKER_ON : SVG_SPEAKER_OFF;
+        document.getElementById('home-sound-text').textContent = soundEnabled ? '音效 ON' : '音效 OFF';
+        document.getElementById('btn-game-sound').innerHTML = soundEnabled ? SVG_SPEAKER_ON : SVG_SPEAKER_OFF;
+      }
+
+      // ======================================================================
+      // 4. DRAGON STRIKE EMBLEM SVG & CUSTOM UPLOAD
+      // ======================================================================
+      const DEFAULT_DRAGON_SVG = `
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="flameGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFE600"/>
+              <stop offset="55%" stop-color="#B8FF00"/>
+              <stop offset="100%" stop-color="#00C853"/>
+            </linearGradient>
+            <path id="bbxArc" d="M 32,126 A 72,72 0 0,1 118,28" />
+          </defs>
+          <circle cx="100" cy="100" r="97" fill="#0B0B0F" stroke="#B8BDC7" stroke-width="5"/>
+          <path d="M 18,142 A 86,86 0 0,1 96,14 L 96,42 A 58,58 0 0,0 44,132 Z" fill="#32343B"/>
+          <rect x="94" y="10" width="12" height="32" fill="#FFFFFF"/>
+          <text fill="#FFFFFF" font-size="17" font-weight="900" letter-spacing="2" font-family="sans-serif">
+            <textPath href="#bbxArc" startOffset="6%">BEYBLADE X</textPath>
+          </text>
+          <path d="M 105,132 C 135,148 168,125 178,86 C 184,62 172,42 156,36 C 160,55 148,68 134,64 C 142,46 132,34 118,32 C 122,52 108,74 96,86 Z" fill="url(#flameGrad)"/>
+          <path d="M 102,148 C 122,166 156,162 166,136 C 150,144 134,140 124,128 Z" fill="url(#flameGrad)"/>
+          <g stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" opacity="0.92">
+            <line x1="128" y1="24" x2="122" y2="38"/>
+            <line x1="138" y1="29" x2="131" y2="43"/>
+            <line x1="148" y1="36" x2="140" y2="49"/>
+            <line x1="157" y1="45" x2="148" y2="57"/>
+            <line x1="164" y1="56" x2="154" y2="66"/>
+            <line x1="170" y1="68" x2="159" y2="76"/>
+          </g>
+          <polygon points="172,82 184,82 178,94" fill="#FFFFFF"/>
+          <polygon points="174,98 186,98 180,110" fill="#FFFFFF"/>
+          <polygon points="172,114 184,114 178,126" fill="#FFFFFF"/>
+          <path d="M 144,24 L 106,48 L 88,36 L 70,66 L 44,82 L 24,96 L 36,124 L 64,132 L 72,166 L 98,148 L 114,126 L 138,100 L 130,78 L 154,50 Z" fill="#0B0B0F" stroke="#FF0A78" stroke-width="6" stroke-linejoin="miter"/>
+          <path d="M 136,34 L 104,54 L 88,44 L 74,70 L 48,86 L 34,98 L 44,118 L 68,124 L 76,152 L 96,138 L 110,118 L 128,96 L 122,78 L 142,54 Z" fill="#5A606E"/>
+          <polygon points="72,86 92,72 88,90 74,94" fill="#00D4FF" stroke="#0B0B0F" stroke-width="2.5"/>
+          <polygon points="72,120 82,112 80,132" fill="#FFE600" stroke="#0B0B0F" stroke-width="2"/>
+          <polygon points="86,114 96,104 96,126" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2"/>
+          <polygon points="100,104 110,94 110,114" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2"/>
+        </svg>
+      `;
+
+      let customEmblemDataUrl = safeGet('bbx_emblem', '');
+
+      function renderAllEmblems() {
+        const html = customEmblemDataUrl
+          ? `<img src="${customEmblemDataUrl}" alt="Emblem" />`
+          : DEFAULT_DRAGON_SVG;
+        document.querySelectorAll('[data-emblem-slot]').forEach(el => {
+          el.innerHTML = html;
+        });
+        const prev = document.getElementById('emblem-modal-preview');
+        if (prev) prev.innerHTML = html;
+      }
+
+      // ======================================================================
+      // 5. DYNAMIC COLOR SYSTEM (12 VIVID SWATCHES + WCAG AUTO CONTRAST)
+      // ======================================================================
+      const DEFAULT_COLORS = { p1: '#7B1BFF', p2: '#FF0A78' };
+      const COLOR_PALETTE = [
+        { name: '極電紫', hex: '#7B1BFF' },
+        { name: '霓虹粉', hex: '#FF0A78' },
+        { name: '烈焰紅', hex: '#FF1E38' },
+        { name: '疾風橘', hex: '#FF5C00' },
+        { name: '閃擊黃', hex: '#FFE600' },
+        { name: '螢光酸綠', hex: '#A6FF00' },
+        { name: '蒼穹青', hex: '#00E5FF' },
+        { name: '鈷藍', hex: '#1A5CFF' },
+        { name: '翡翠綠', hex: '#00D678' },
+        { name: '魅影洋紅', hex: '#D900FF' },
+        { name: '鈦金屬灰', hex: '#788292' },
+        { name: '戰術白', hex: '#F4F5F7' }
+      ];
+
+      const playerColors = {
+        p1: safeGet('bbx_p1_color', DEFAULT_COLORS.p1),
+        p2: safeGet('bbx_p2_color', DEFAULT_COLORS.p2)
+      };
+
+      const playerNames = {
+        p1: safeGet('bbx_p1_name', 'P1'),
+        p2: safeGet('bbx_p2_name', 'P2')
+      };
+
+      function getContrastInk(hex) {
+        try {
+          const clean = hex.replace('#', '');
+          const toLin = (c) => {
+            const v = parseInt(c, 16) / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+          };
+          const lum = 0.2126 * toLin(clean.substring(0, 2))
+                    + 0.7152 * toLin(clean.substring(2, 4))
+                    + 0.0722 * toLin(clean.substring(4, 6));
+          return lum > 0.36 ? '#0B0B0F' : '#FFFFFF';
+        } catch (_) {
+          return '#FFFFFF';
+        }
+      }
+
+      function applyCustomColors() {
+        const root = document.documentElement;
+        const p1Ink = getContrastInk(playerColors.p1);
+        const p2Ink = getContrastInk(playerColors.p2);
+        const leftPid = state.swapped ? 'p2' : 'p1';
+        const rightPid = state.swapped ? 'p1' : 'p2';
+
+        root.style.setProperty('--p1-color', playerColors.p1);
+        root.style.setProperty('--p1-ink', p1Ink);
+        root.style.setProperty('--p2-color', playerColors.p2);
+        root.style.setProperty('--p2-ink', p2Ink);
+        root.style.setProperty('--left-color', playerColors[leftPid]);
+        root.style.setProperty('--left-ink', leftPid === 'p1' ? p1Ink : p2Ink);
+        root.style.setProperty('--right-color', playerColors[rightPid]);
+        root.style.setProperty('--right-ink', rightPid === 'p1' ? p1Ink : p2Ink);
+
+        document.getElementById('home-bg-left').setAttribute('fill', playerColors.p1);
+        document.getElementById('home-bg-right').setAttribute('fill', playerColors.p2);
+        document.getElementById('game-bg-left').setAttribute('fill', playerColors[leftPid]);
+        document.getElementById('game-bg-right').setAttribute('fill', playerColors[rightPid]);
+        document.getElementById('report-bg-left').setAttribute('fill', playerColors.p1);
+        document.getElementById('report-bg-right').setAttribute('fill', playerColors.p2);
+      }
+
+      function renderColorPalettes() {
+        ['p1', 'p2'].forEach(pid => {
+          const grid = document.getElementById(`swatch-grid-${pid}`);
+          const dot = document.getElementById(`${pid}-color-dot`);
+          if (dot) dot.style.backgroundColor = playerColors[pid];
+          if (!grid) return;
+
+          const current = playerColors[pid].toUpperCase();
+          let html = '';
+          COLOR_PALETTE.forEach(sw => {
+            const isSel = current === sw.hex.toUpperCase();
+            const checkInk = getContrastInk(sw.hex);
+            html += `
+              <button type="button" class="swatch-btn ${isSel ? 'selected' : ''}" data-pid="${pid}" data-hex="${sw.hex}" title="${sw.name}" aria-label="${sw.name}" style="background:${sw.hex}; color:${checkInk};">
+                <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+            `;
+          });
+          html += `
+            <label class="swatch-custom-wrap" title="自訂任意顏色">
+              <span>自訂</span>
+              <input type="color" value="${playerColors[pid]}" />
+            </label>
+          `;
+          grid.innerHTML = html;
+
+          grid.querySelectorAll('.swatch-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              Sound.click();
+              playerColors[pid] = btn.dataset.hex;
+              safeSet(`bbx_${pid}_color`, playerColors[pid]);
+              applyCustomColors();
+              renderColorPalettes();
+            });
+          });
+
+          const picker = grid.querySelector('input[type="color"]');
+          if (picker) {
+            picker.addEventListener('input', (e) => {
+              playerColors[pid] = e.target.value;
+              safeSet(`bbx_${pid}_color`, playerColors[pid]);
+              applyCustomColors();
+              if (dot) dot.style.backgroundColor = playerColors[pid];
+              grid.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('selected'));
+            });
+          }
+        });
+      }
+
+      // ======================================================================
+      // 6. MATCH CONFIG & GAME STATE
+      // ======================================================================
+      const RANDOM_EVENTS = [
+        { id: 'normal', label: '標準回合' },
+        { id: 'no_spin', label: '轉停無效（強制攻擊）' },
+        { id: 'xtreme_plus', label: '極限額外 +1' },
+        { id: 'burst_plus', label: '爆裂額外 +1' },
+        { id: 'draw_plus', label: '平手雙方各 +1' },
+        { id: 'all_plus', label: '全得分 +1' }
+      ];
+
+      const config = {
+        mode: 'official',
+        targetPoints: 4,
+        bo: 3,
+        funDrs: true,
+        funOverdrive: false,
+        funEvents: false
+      };
+
+      let state = {
+        swapped: false,
+        roundNum: 1,
+        isSuddenDeath: false,
+        overdriveActive: false,
+        currentEvent: RANDOM_EVENTS[0],
+        winner: null,
+        players: {
+          p1: createPlayerState(),
+          p2: createPlayerState()
+        }
+      };
+
+      let undoStack = [];
+
+      function createPlayerState() {
+        return {
+          score: 0,
+          gamesWon: 0,
+          beyIndex: 0,
+          launchFails: 0,
+          drsCharges: 0,
+          drsActive: false,
+          drsUsedInGame: false,
+          stats: { spin: 0, over: 0, burst: 0, xtreme: 0, drsTried: 0, drsWon: 0 }
+        };
+      }
+
+      function cloneState() {
+        return JSON.parse(JSON.stringify(state));
+      }
+
+      function pushUndo() {
+        undoStack.push(cloneState());
+        if (undoStack.length > 60) undoStack.shift();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 1400);
+      }
+
+      function triggerFlash(color) {
+        const el = document.getElementById('flash-overlay');
+        el.style.backgroundColor = color;
+        el.style.opacity = '0.28';
+        requestAnimationFrame(() => {
+          setTimeout(() => { el.style.opacity = '0'; }, 40);
+        });
+      }
+
+      function switchScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'screen-game') {
+          requestWakeLock();
+          requestAnimationFrame(updateAllArcs);
+        } else {
+          releaseWakeLock();
+        }
+      }
+
+      // ======================================================================
+      // 7. CORE RULES ENGINE (DRS, OVERDRIVE, EVENTS, BO, SUDDEN DEATH)
+      // ======================================================================
+      function drawRandomEvent() {
+        if (config.mode !== 'fun' || !config.funEvents) {
+          state.currentEvent = RANDOM_EVENTS[0];
+          return;
+        }
+        const idx = Math.floor(Math.random() * RANDOM_EVENTS.length);
+        state.currentEvent = RANDOM_EVENTS[idx];
+      }
+
+      function evaluateDrsEligibility() {
+        if (config.mode !== 'fun' || !config.funDrs || state.isSuddenDeath) {
+          state.players.p1.drsCharges = 0;
+          state.players.p2.drsCharges = 0;
+          state.players.p1.drsActive = false;
+          state.players.p2.drsActive = false;
+          return;
+        }
+
+        if (config.bo === 1) {
+          ['p1', 'p2'].forEach(pid => {
+            const me = state.players[pid];
+            const opp = state.players[pid === 'p1' ? 'p2' : 'p1'];
+            if (me.drsUsedInGame) {
+              me.drsCharges = 0;
+              return;
+            }
+            const eligible = config.targetPoints === 4
+              ? (opp.score === 3 && (opp.score - me.score) >= 2)
+              : ((opp.score - me.score) >= 4);
+            me.drsCharges = eligible ? 1 : 0;
+            if (!eligible) me.drsActive = false;
+          });
+        } else {
+          ['p1', 'p2'].forEach(pid => {
+            const me = state.players[pid];
+            const opp = state.players[pid === 'p1' ? 'p2' : 'p1'];
+            if (me.drsUsedInGame) {
+              me.drsCharges = 0;
+              return;
+            }
+            me.drsCharges = (me.gamesWon < opp.gamesWon) ? 1 : 0;
+            if (me.drsCharges === 0) me.drsActive = false;
+          });
+        }
+      }
+
+      function getPointsFor(pid, type) {
+        const baseMap = { spin: 1, over: 2, burst: 2, xtreme: 3 };
+        let pts = baseMap[type] || 0;
+        const ev = (config.mode === 'fun' && config.funEvents) ? state.currentEvent.id : 'normal';
+
+        if (ev === 'no_spin' && type === 'spin') return 0;
+        if (ev === 'xtreme_plus' && type === 'xtreme') pts += 1;
+        if (ev === 'burst_plus' && type === 'burst') pts += 1;
+        if (ev === 'all_plus') pts += 1;
+
+        let mult = 1;
+        if (state.players[pid].drsActive) mult *= 2;
+        if (state.overdriveActive) mult *= 2;
+        return pts * mult;
+      }
+
+      function startNewMatch() {
+        undoStack = [];
+        state = {
+          swapped: state.swapped,
+          roundNum: 1,
+          isSuddenDeath: false,
+          overdriveActive: false,
+          currentEvent: RANDOM_EVENTS[0],
+          winner: null,
+          players: {
+            p1: createPlayerState(),
+            p2: createPlayerState()
+          }
+        };
+        drawRandomEvent();
+        evaluateDrsEligibility();
+        renderGame();
+        switchScreen('screen-game');
+      }
+
+      function checkGameOrMatchEnd() {
+        const p1 = state.players.p1;
+        const p2 = state.players.p2;
+        let gameWinner = null;
+
+        if (state.isSuddenDeath) {
+          if (p1.score > p2.score) gameWinner = 'p1';
+          else if (p2.score > p1.score) gameWinner = 'p2';
+        } else {
+          if (p1.score >= config.targetPoints && p1.score > p2.score) gameWinner = 'p1';
+          else if (p2.score >= config.targetPoints && p2.score > p1.score) gameWinner = 'p2';
+        }
+
+        if (!gameWinner) return;
+
+        if (state.isSuddenDeath) {
+          state.players[gameWinner].gamesWon += 1;
+          state.winner = gameWinner;
+          Sound.win();
+          renderReport();
+          switchScreen('screen-report');
+          return;
+        }
+
+        state.players[gameWinner].gamesWon += 1;
+        const winsNeeded = Math.floor(config.bo / 2) + 1;
+
+        if (state.players[gameWinner].gamesWon >= winsNeeded) {
+          state.winner = gameWinner;
+          Sound.win();
+          renderReport();
+          switchScreen('screen-report');
+          return;
+        }
+
+        if (config.bo % 2 === 0 && p1.gamesWon === p2.gamesWon && (p1.gamesWon + p2.gamesWon) === config.bo) {
+          state.isSuddenDeath = true;
+          p1.score = 0; p2.score = 0;
+          p1.launchFails = 0; p2.launchFails = 0;
+          p1.drsActive = false; p2.drsActive = false;
+          state.overdriveActive = false;
+          showToast('進入驟死賽！下一球得分直接獲勝');
+          Sound.drs();
+          evaluateDrsEligibility();
+          return;
+        }
+
+        state.roundNum += 1;
+        p1.score = 0; p2.score = 0;
+        p1.launchFails = 0; p2.launchFails = 0;
+        p1.drsActive = false; p2.drsActive = false;
+        p1.drsUsedInGame = false; p2.drsUsedInGame = false;
+        state.overdriveActive = false;
+        drawRandomEvent();
+        evaluateDrsEligibility();
+        Sound.win();
+        showToast(`${playerNames[gameWinner]} 拿下第 ${state.roundNum - 1} 局！`);
+      }
+
+      function handleScore(side, type) {
+        const pid = (side === 'left') ? (state.swapped ? 'p2' : 'p1') : (state.swapped ? 'p1' : 'p2');
+        const oppPid = pid === 'p1' ? 'p2' : 'p1';
+        const pts = getPointsFor(pid, type);
+
+        if (pts <= 0) {
+          showToast('本回合事件：轉停無效（強制攻擊）');
+          Sound.click();
+          return;
+        }
+
+        pushUndo();
+
+        const me = state.players[pid];
+        const opp = state.players[oppPid];
+
+        me.score += pts;
+        me.stats[type] += 1;
+
+        if (me.drsActive) {
+          me.stats.drsTried += 1;
+          me.stats.drsWon += 1;
+          me.drsActive = false;
+          me.drsUsedInGame = true;
+          me.drsCharges = 0;
+        }
+        if (opp.drsActive) {
+          opp.stats.drsTried += 1;
+          opp.drsActive = false;
+          opp.drsUsedInGame = true;
+          opp.drsCharges = 0;
+        }
+
+        state.overdriveActive = false;
+
+        me.beyIndex = (me.beyIndex + 1) % 3;
+        opp.beyIndex = (opp.beyIndex + 1) % 3;
+
+        if (type === 'xtreme') Sound.xtreme();
+        else Sound.score();
+
+        triggerFlash(playerColors[pid]);
+        drawRandomEvent();
+        evaluateDrsEligibility();
+        checkGameOrMatchEnd();
+        renderGame();
+      }
+
+      function handleDraw() {
+        pushUndo();
+        Sound.click();
+        state.players.p1.beyIndex = (state.players.p1.beyIndex + 1) % 3;
+        state.players.p2.beyIndex = (state.players.p2.beyIndex + 1) % 3;
+
+        const ev = (config.mode === 'fun' && config.funEvents) ? state.currentEvent.id : 'normal';
+        if (ev === 'draw_plus' && !state.isSuddenDeath) {
+          state.players.p1.score += 1;
+          state.players.p2.score += 1;
+          showToast('平手！事件觸發雙方各 +1');
+          evaluateDrsEligibility();
+          checkGameOrMatchEnd();
+        } else {
+          showToast('平手（保留羈絆與賭注狀態）');
+        }
+        renderGame();
+      }
+
+      function handleLaunchFail(side) {
+        pushUndo();
+        const pid = (side === 'left') ? (state.swapped ? 'p2' : 'p1') : (state.swapped ? 'p1' : 'p2');
+        const oppPid = pid === 'p1' ? 'p2' : 'p1';
+        const me = state.players[pid];
+
+        me.launchFails += 1;
+        if (me.launchFails >= 2) {
+          me.launchFails = 0;
+          state.players[oppPid].score += 1;
+          Sound.score();
+          triggerFlash(playerColors[oppPid]);
+          showToast(`${playerNames[pid]} 兩次發射失敗，${playerNames[oppPid]} +1`);
+          evaluateDrsEligibility();
+          checkGameOrMatchEnd();
+        } else {
+          Sound.click();
+          showToast(`${playerNames[pid]} 發射失敗警告 (1/2)`);
+        }
+        renderGame();
+      }
+
+      function handleToggleDrs(side) {
+        const pid = (side === 'left') ? (state.swapped ? 'p2' : 'p1') : (state.swapped ? 'p1' : 'p2');
+        const me = state.players[pid];
+        if (me.drsCharges <= 0) return;
+
+        pushUndo();
+        me.drsActive = !me.drsActive;
+        if (me.drsActive) {
+          Sound.drs();
+          showToast(`${playerNames[pid]} 啟動羈絆攻擊 x2！`);
+        } else {
+          Sound.click();
+        }
+        renderGame();
+      }
+
+      function handleUndo() {
+        if (undoStack.length === 0) return;
+        state = undoStack.pop();
+        Sound.undo();
+        renderGame();
+        switchScreen('screen-game');
+      }
+
+      // ======================================================================
+      // 8. RENDER FUNCTIONS
+      // ======================================================================
+      function renderGame() {
+        applyCustomColors();
+
+        const leftPid = state.swapped ? 'p2' : 'p1';
+        const rightPid = state.swapped ? 'p1' : 'p2';
+        const leftP = state.players[leftPid];
+        const rightP = state.players[rightPid];
+
+        document.getElementById('left-player-name').textContent = playerNames[leftPid];
+        document.getElementById('right-player-name').textContent = playerNames[rightPid];
+        document.getElementById('left-giant-score').textContent = leftP.score;
+        document.getElementById('right-giant-score').textContent = rightP.score;
+
+        const titleEl = document.getElementById('match-status-title');
+        if (state.isSuddenDeath) {
+          titleEl.textContent = '驟死賽 SUDDEN DEATH';
+          titleEl.classList.add('sudden-death');
+        } else {
+          titleEl.textContent = `BO${config.bo} · R${state.roundNum}`;
+          titleEl.classList.remove('sudden-death');
+        }
+
+        const winsNeeded = Math.floor(config.bo / 2) + 1;
+        const dotsCount = config.bo % 2 === 0 ? (config.bo / 2 + 1) : winsNeeded;
+        const leftDotsEl = document.getElementById('bo-dots-left');
+        const rightDotsEl = document.getElementById('bo-dots-right');
+        leftDotsEl.innerHTML = '';
+        rightDotsEl.innerHTML = '';
+
+        for (let i = 0; i < dotsCount; i++) {
+          const dl = document.createElement('div');
+          dl.className = 'bo-dot' + (i < leftP.gamesWon ? ` won-${leftPid}` : '');
+          leftDotsEl.appendChild(dl);
+
+          const dr = document.createElement('div');
+          dr.className = 'bo-dot' + (i < rightP.gamesWon ? ` won-${rightPid}` : '');
+          rightDotsEl.appendChild(dr);
+        }
+
+        document.querySelectorAll('#left-3g-bar .btn-3g').forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === leftP.beyIndex);
+        });
+        document.querySelectorAll('#right-3g-bar .btn-3g').forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === rightP.beyIndex);
+        });
+
+        ['left', 'right'].forEach(side => {
+          const pid = side === 'left' ? leftPid : rightPid;
+          const boosted = state.players[pid].drsActive || state.overdriveActive;
+          ['spin', 'over', 'burst', 'xtreme'].forEach(type => {
+            const pts = getPointsFor(pid, type);
+            const ptsEl = document.getElementById(`pts-${side}-${type}`);
+            const btnEl = ptsEl.closest('.btn-score');
+            ptsEl.textContent = pts > 0 ? `+${pts}` : '0';
+            btnEl.classList.toggle('boosted', boosted && pts > 0);
+            btnEl.classList.toggle('disabled-event', pts === 0);
+          });
+        });
+
+        const drsLeftBtn = document.getElementById('btn-drs-left');
+        const drsRightBtn = document.getElementById('btn-drs-right');
+        drsLeftBtn.classList.toggle('visible', leftP.drsCharges > 0);
+        drsLeftBtn.classList.toggle('active', leftP.drsActive);
+        document.getElementById('drs-sub-left').textContent = leftP.drsActive ? 'ACTIVE' : 'DRS READY';
+
+        drsRightBtn.classList.toggle('visible', rightP.drsCharges > 0);
+        drsRightBtn.classList.toggle('active', rightP.drsActive);
+        document.getElementById('drs-sub-right').textContent = rightP.drsActive ? 'ACTIVE' : 'DRS READY';
+
+        document.getElementById('fail-left-1').className = 'fail-bar' + (leftP.launchFails >= 1 ? ` filled-${leftPid}` : '');
+        document.getElementById('fail-left-2').className = 'fail-bar' + (leftP.launchFails >= 2 ? ` filled-${leftPid}` : '');
+        document.getElementById('fail-right-1').className = 'fail-bar' + (rightP.launchFails >= 1 ? ` filled-${rightPid}` : '');
+        document.getElementById('fail-right-2').className = 'fail-bar' + (rightP.launchFails >= 2 ? ` filled-${rightPid}` : '');
+
+        const funBar = document.getElementById('fun-center-bar');
+        const showFunBar = config.mode === 'fun' && (config.funOverdrive || config.funEvents);
+        funBar.classList.toggle('hidden', !showFunBar);
+
+        const odBtn = document.getElementById('btn-overdrive');
+        odBtn.style.display = (config.mode === 'fun' && config.funOverdrive) ? 'inline-flex' : 'none';
+        odBtn.classList.toggle('active', state.overdriveActive);
+
+        const evEl = document.getElementById('event-ticker');
+        evEl.style.display = (config.mode === 'fun' && config.funEvents) ? 'inline-flex' : 'none';
+        document.getElementById('event-ticker-text').textContent = state.currentEvent.label;
+
+        document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      }
+
+      function renderReport() {
+        applyCustomColors();
+        const w = state.winner || 'p1';
+        const p1 = state.players.p1;
+        const p2 = state.players.p2;
+
+        const banner = document.getElementById('report-winner-banner');
+        banner.textContent = `${playerNames[w]} 獲勝`;
+        banner.className = `report-winner-banner ${w}`;
+
+        document.getElementById('report-final-score').textContent = `${p1.gamesWon} : ${p2.gamesWon}`;
+        const modeText = config.mode === 'official' ? '官方規定' : '趣味競賽';
+        const sdText = state.isSuddenDeath ? ' · 驟死賽決勝' : '';
+        document.getElementById('report-meta').textContent = `${modeText} · ${config.targetPoints}分制 · BO${config.bo}${sdText}`;
+
+        const rows = [
+          { label: '統計項目', p1: playerNames.p1, p2: playerNames.p2, head: true },
+          { label: '極限 (+3)', p1: p1.stats.xtreme, p2: p2.stats.xtreme },
+          { label: '爆裂 (+2)', p1: p1.stats.burst, p2: p2.stats.burst },
+          { label: '擊飛 (+2)', p1: p1.stats.over, p2: p2.stats.over },
+          { label: '轉停 (+1)', p1: p1.stats.spin, p2: p2.stats.spin }
+        ];
+
+        if (config.mode === 'fun' && config.funDrs) {
+          const fmtDrs = (st) => st.drsTried === 0 ? '—' : `${Math.round((st.drsWon / st.drsTried) * 100)}% (${st.drsWon}/${st.drsTried})`;
+          rows.push({ label: '羈絆成功率', p1: fmtDrs(p1.stats), p2: fmtDrs(p2.stats) });
+        }
+
+        document.getElementById('report-table').innerHTML = rows.map(r => `
+          <div class="report-row ${r.head ? 'head' : ''}">
+            <div class="report-cell p1">${r.p1}</div>
+            <div class="report-cell mid">${r.label}</div>
+            <div class="report-cell p2">${r.p2}</div>
+          </div>
+        `).join('');
+      }
+
+      // ======================================================================
+      // 9. MODAL & UI EVENT LISTENERS
+      // ======================================================================
+      let pendingConfirmAction = null;
+      function openConfirm(title, desc, onOk) {
+        Sound.click();
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        pendingConfirmAction = onOk;
+        document.getElementById('modal-confirm').classList.add('open');
+      }
+
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        Sound.click();
+        document.getElementById('modal-confirm').classList.remove('open');
+        pendingConfirmAction = null;
+      });
+
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        document.getElementById('modal-confirm').classList.remove('open');
+        if (pendingConfirmAction) pendingConfirmAction();
+        pendingConfirmAction = null;
+      });
+
+      function openCustomizeModal() {
+        Sound.click();
+        document.getElementById('input-p1').value = playerNames.p1 === 'P1' ? '' : playerNames.p1;
+        document.getElementById('input-p2').value = playerNames.p2 === 'P2' ? '' : playerNames.p2;
+        renderColorPalettes();
+        renderAllEmblems();
+        document.getElementById('modal-customize').classList.add('open');
+      }
+
+      document.getElementById('btn-home-customize').addEventListener('click', openCustomizeModal);
+      document.getElementById('btn-setup-customize').addEventListener('click', openCustomizeModal);
+
+      document.getElementById('btn-customize-done').addEventListener('click', () => {
+        Sound.click();
+        const v1 = document.getElementById('input-p1').value.trim() || 'P1';
+        const v2 = document.getElementById('input-p2').value.trim() || 'P2';
+        playerNames.p1 = v1;
+        playerNames.p2 = v2;
+        safeSet('bbx_p1_name', v1);
+        safeSet('bbx_p2_name', v2);
+        document.getElementById('modal-customize').classList.remove('open');
+        renderGame();
+      });
+
+      document.getElementById('btn-color-reset').addEventListener('click', () => {
+        Sound.click();
+        playerColors.p1 = DEFAULT_COLORS.p1;
+        playerColors.p2 = DEFAULT_COLORS.p2;
+        safeRemove('bbx_p1_color');
+        safeRemove('bbx_p2_color');
+        applyCustomColors();
+        renderColorPalettes();
+        showToast('已恢復預設紫粉配色');
+      });
+
+      document.getElementById('btn-emblem-reset').addEventListener('click', () => {
+        Sound.click();
+        customEmblemDataUrl = '';
+        safeRemove('bbx_emblem');
+        renderAllEmblems();
+        showToast('已恢復預設龍王閃擊紋章');
+      });
+
+      document.getElementById('input-emblem-file').addEventListener('change', (e) => {
+        try {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 256;
+                const ctx = canvas.getContext('2d');
+                const size = Math.min(img.width, img.height);
+                const sx = (img.width - size) / 2;
+                const sy = (img.height - size) / 2;
+                ctx.beginPath();
+                ctx.arc(128, 128, 128, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                ctx.drawImage(img, sx, sy, size, size, 0, 0, 256, 256);
+                customEmblemDataUrl = canvas.toDataURL('image/png');
+                safeSet('bbx_emblem', customEmblemDataUrl);
+                renderAllEmblems();
+                showToast('自訂紋章已套用');
+              } catch (_) {
+                showToast('圖片處理失敗');
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        } catch (_) {
+          showToast('無法讀取圖片');
+        }
+        e.target.value = '';
+      });
+
+      function openSetup(mode) {
+        Sound.click();
+        config.mode = mode;
+        const setupEl = document.getElementById('screen-setup');
+        setupEl.classList.toggle('mode-fun', mode === 'fun');
+        document.getElementById('setup-mode-banner').textContent =
+          mode === 'official' ? '官方規定 // 賽制設定' : '趣味競賽 // 賽制設定';
+        document.getElementById('setup-fun-row').classList.toggle('hidden', mode !== 'fun');
+        switchScreen('screen-setup');
+      }
+
+      document.getElementById('btn-mode-official').addEventListener('click', () => openSetup('official'));
+      document.getElementById('btn-mode-fun').addEventListener('click', () => openSetup('fun'));
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        safeSet('bbx_sound', soundEnabled ? '1' : '0');
+        updateSoundUI();
+        if (soundEnabled) Sound.click();
+      }
+      document.getElementById('btn-home-sound').addEventListener('click', toggleSound);
+      document.getElementById('btn-game-sound').addEventListener('click', toggleSound);
+
+      document.getElementById('btn-setup-back').addEventListener('click', () => {
+        Sound.click();
+        switchScreen('screen-home');
+      });
+
+      document.querySelectorAll('[data-points]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          config.targetPoints = parseInt(btn.dataset.points, 10);
+          document.querySelectorAll('[data-points]').forEach(b => b.classList.toggle('selected', b === btn));
+        });
+      });
+
+      document.querySelectorAll('[data-bo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Sound.click();
+          config.bo = parseInt(btn.dataset.bo, 10);
+          document.querySelectorAll('[data-bo]').forEach(b => b.classList.toggle('selected', b === btn));
+        });
+      });
+
+      function bindFunToggle(btnId, lblId, key) {
+        const btn = document.getElementById(btnId);
+        const lbl = document.getElementById(lblId);
+        btn.addEventListener('click', () => {
+          Sound.click();
+          config[key] = !config[key];
+          btn.classList.toggle('selected', config[key]);
+          lbl.textContent = config[key] ? 'ON' : 'OFF';
+        });
+      }
+      bindFunToggle('opt-fun-drs', 'lbl-fun-drs', 'funDrs');
+      bindFunToggle('opt-fun-overdrive', 'lbl-fun-overdrive', 'funOverdrive');
+      bindFunToggle('opt-fun-events', 'lbl-fun-events', 'funEvents');
+
+      document.getElementById('btn-start-match').addEventListener('click', () => {
+        Sound.click();
+        startNewMatch();
+      });
+
+      document.querySelectorAll('.btn-score').forEach(btn => {
+        btn.addEventListener('click', () => handleScore(btn.dataset.side, btn.dataset.type));
+      });
+
+      document.querySelectorAll('.btn-3g').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushUndo();
+          Sound.click();
+          const side = btn.dataset.side;
+          const idx = parseInt(btn.dataset.idx, 10);
+          const pid = side === 'left' ? (state.swapped ? 'p2' : 'p1') : (state.swapped ? 'p1' : 'p2');
+          state.players[pid].beyIndex = idx;
+          renderGame();
+        });
+      });
+
+      document.getElementById('btn-drs-left').addEventListener('click', () => handleToggleDrs('left'));
+      document.getElementById('btn-drs-right').addEventListener('click', () => handleToggleDrs('right'));
+      document.getElementById('btn-draw').addEventListener('click', handleDraw);
+      document.getElementById('btn-fail-left').addEventListener('click', () => handleLaunchFail('left'));
+      document.getElementById('btn-fail-right').addEventListener('click', () => handleLaunchFail('right'));
+      document.getElementById('btn-undo').addEventListener('click', handleUndo);
+
+      document.getElementById('btn-swap').addEventListener('click', () => {
+        Sound.click();
+        state.swapped = !state.swapped;
+        renderGame();
+        showToast('已左右換邊');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        openConfirm('重設對戰', '確定要清空目前所有比分與局數並重新開始嗎？', () => {
+          Sound.click();
+          startNewMatch();
+          showToast('已重設對戰');
+        });
+      });
+
+      document.getElementById('btn-exit').addEventListener('click', () => {
+        openConfirm('離開對戰', '確定要結束目前對戰並返回主選單嗎？', () => {
+          Sound.click();
+          switchScreen('screen-home');
+        });
+      });
+
+      document.getElementById('btn-overdrive').addEventListener('click', () => {
+        pushUndo();
+        state.overdriveActive = !state.overdriveActive;
+        if (state.overdriveActive) {
+          Sound.drs();
+          showToast('過載賭注啟動！本回合勝方得分 x2');
+        } else {
+          Sound.click();
+        }
+        renderGame();
+      });
+
+      document.getElementById('btn-reroll-event').addEventListener('click', () => {
+        pushUndo();
+        Sound.click();
+        drawRandomEvent();
+        renderGame();
+      });
+
+      document.getElementById('btn-report-rematch').addEventListener('click', () => {
+        Sound.click();
+        startNewMatch();
+      });
+
+      document.getElementById('btn-report-undo').addEventListener('click', handleUndo);
+
+      document.getElementById('btn-report-home').addEventListener('click', () => {
+        Sound.click();
+        switchScreen('screen-home');
+      });
+
+      document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
+        document.getElementById('portrait-tip').classList.remove('active-tip');
+      });
+
+      // Initial Boot
+      updateSoundUI();
+      applyCustomColors();
+      renderAllEmblems();
+    });
+  </script>
+</body>
+</html>
